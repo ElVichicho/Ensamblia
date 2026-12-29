@@ -1,4 +1,18 @@
-# Catálogo, carga e ilustración
+# Diseño de Ensamblia
+
+## Sistema actual
+
+Los componentes de `src/components/ui` siguen las convenciones de shadcn/ui (Radix y Tailwind CSS) y son código propio del repositorio. Los colores y radios son variables en `src/app/globals.css`, con valores para tema claro y oscuro; no uses colores sueltos en los componentes. La letra es Archivo, con ancho ampliado en títulos (`display`).
+
+Paleta: blanco #ffffff, tinta #1b2a33, coral #c2432d para acciones y petróleo #17323f para la portada. El coral marca la acción principal y la pieza que más pesa en el presupuesto.
+
+- Inicio: uso y presupuesto se eligen en la portada y el enlace abre el cotizador con el equipo listo.
+- Cotizador: preferencias a la izquierda, piezas a la derecha. Las alternativas se abren en un panel junto a la pieza.
+- Catálogo: búsqueda, categorías y tiendas sobre la grilla, iguales en móvil y escritorio.
+
+## Historial: catálogo, carga e ilustración
+
+Esta sección describe la versión anterior. Siguen vigentes la franja continua de tiendas con pausa, la carga sin pantalla completa y los precios por tienda.
 
 Se conserva Pulso: blanco #ffffff, tinta #253039, coral #cc4d37, hielo #eaf2f4, acero #9bb0b9; temas claro y oscuro. Bahnschrift en titulares y Segoe UI para lectura. La portada mantiene su composición; no se agrega una nueva landing genérica.
 

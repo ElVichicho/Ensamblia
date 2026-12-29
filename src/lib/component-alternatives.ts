@@ -1,16 +1,13 @@
 import type { BuildQuote, BuilderFilters, ComponentAlternative, ComponentCategory } from "@/types/pc-builder";
 import { relevantProducts } from "./catalog-profiles";
-import { categories, createQuote, matches, QuoteError, type Product, specifications } from "./quote-selection";
+import { assembleQuote, benchmarkScore, categories, matches, QuoteError, reasonsFor, type Product, specifications } from "./quote-selection";
 import { attachStoreOffers, type Offer } from "./store-offers";
 
 type Selection = { id: string; category: ComponentCategory; quantity?: number };
 
 function benchmark(product: Product) {
-  const name = product.category === "cpu" ? "PassMark CPU" : "3DMark Time Spy";
-  const key = product.category === "cpu" ? "passmark_score" : "gpu_tdmark_time_spy_score";
-  if (product.category !== "cpu" && product.category !== "gpu") return undefined;
-  const score = Number(product.specs[key]);
-  return Number.isFinite(score) && score > 0 ? { name, score } : undefined;
+  const score = benchmarkScore(product);
+  return score > 0 ? { name: product.category === "cpu" ? "PassMark CPU" : "3DMark Time Spy", score } : undefined;
 }
 
 function description(product: Product, quantity: number): string {
@@ -28,6 +25,13 @@ function description(product: Product, quantity: number): string {
 }
 
 export function rebuildSelection(selections: Selection[], filters: BuilderFilters, catalog: Product[]): BuildQuote {
+  const eligible = relevantProducts(catalog, filters);
+  const quote = rebuild(selections, filters, eligible);
+  const chosen = new Map(quote.components.map(item => [item.category, { p: eligible.find(p => String(p.id) === item.id)!, quantity: item.quantity ?? 1 }]));
+  const reasons = reasonsFor(chosen, filters);
+  return { ...quote, components: quote.components.map(item => ({ ...item, aiReason: reasons[item.category] })) };
+}
+function rebuild(selections: Selection[], filters: BuilderFilters, eligible: Product[]): BuildQuote {
   if (!Array.isArray(selections) || selections.length < 6 || selections.length > 8) throw new QuoteError("La selección de piezas está incompleta.", 400);
   const seen = new Set<string>();
   const components: Record<string, { id: string; quantity: number; reason: string }> = {};
@@ -36,12 +40,12 @@ export function rebuildSelection(selections: Selection[], filters: BuilderFilter
     seen.add(selection.category);
     components[selection.category] = { id: selection.id, quantity: selection.quantity ?? 1, reason: "Elegido para tu configuración personalizada." };
   }
-  return createQuote(JSON.stringify({
-    buildName: "Tu configuración personalizada",
-    summary: "Configuración actualizada con las piezas que elegiste. Se recalcularon el costo y las comprobaciones disponibles de compatibilidad.",
+  return assembleQuote({
+    buildName: "Tu equipo personalizado",
+    summary: "Actualizamos el costo y la compatibilidad con las piezas que elegiste.",
     upgradePath: "Revisa las comprobaciones pendientes y confirma las ofertas antes de comprar.",
     components,
-  }), filters, relevantProducts(catalog, filters));
+  }, filters, eligible);
 }
 
 export function withAlternatives(quote: BuildQuote, filters: BuilderFilters, catalog: Product[], offers: Record<string, Offer[]> = {}): BuildQuote {
@@ -65,7 +69,7 @@ export function withAlternatives(quote: BuildQuote, filters: BuilderFilters, cat
       const selections = quote.components.map(item => item.category === selected.category ?
         { id: String(product.id), category: product.category, quantity } : item);
       try {
-        valid.push({ product, quote: rebuildSelection(selections, filters, eligible) });
+        valid.push({ product, quote: rebuild(selections, filters, eligible) });
       } catch (error) {
         if (!(error instanceof QuoteError)) throw error;
       }

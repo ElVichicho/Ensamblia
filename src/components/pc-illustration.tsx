@@ -1,11 +1,11 @@
 function Fan({y}:{y:number}){
  return <g transform={`matrix(.86 -.29 0 1 300 ${y})`}><circle cx="34" cy="33" r="28" fill="#dce8ed" stroke="#a4bdc9" strokeWidth="2"/>{Array.from({length:8},(_,i)=><path key={i} d="M34 30C23 26 18 18 26 12L34 27Z" fill="#94b3c2" transform={`rotate(${i*45} 34 33)`}/>)}<circle cx="34" cy="33" r="10" fill="#eff6f8" stroke="#c37b6c" strokeWidth="3"/></g>;
 }
-export default function PcIllustration(){
- return <svg className="pc-illustration" viewBox="0 0 460 460" fill="none" aria-hidden="true">
-  <path d="M57 382C57 358 137 338 236 338S415 358 415 382V395C415 419 335 439 236 439S57 419 57 395Z" fill="#bdd1da"/>
-  <ellipse cx="236" cy="382" rx="179" ry="44" fill="#dae7ec"/>
-  <ellipse cx="237" cy="365" rx="134" ry="25" fill="#b0c7d2" opacity=".6"/>
+export default function PcIllustration({className}:{className?:string}){
+ return <svg className={className} viewBox="40 36 392 408" fill="none" aria-hidden="true">
+  <path d="M57 382C57 358 137 338 236 338S415 358 415 382V395C415 419 335 439 236 439S57 419 57 395Z" fill="#0d2430"/>
+  <ellipse cx="236" cy="382" rx="179" ry="44" fill="#2c5264"/>
+  <ellipse cx="237" cy="365" rx="134" ry="25" fill="#0d2430" opacity=".45"/>
   <path d="M120 333L139 337V352L120 348ZM272 363L291 367V383L272 379ZM345 345L361 339V355L345 361Z" fill="#68899a"/>
   <path d="M102 74L292 112V372L102 334Z" fill="#3c5869" stroke="#a7c0cc" strokeWidth="5" strokeLinejoin="round"/>
   <g transform="matrix(1 .2 0 1 112 86)">
