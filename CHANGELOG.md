@@ -2,6 +2,13 @@
 
 ## Sin publicar
 
+- Diseño nuevo de inicio, catálogo y cotizador con componentes shadcn/ui sobre Tailwind CSS. El inicio permite elegir uso y presupuesto y llega al cotizador con el equipo listo; las alternativas se abren en un panel junto a cada pieza.
+- El presupuesto se reparte también en RAM y almacenamiento según el uso. En oficina y hogar se informa cuando gastar más no aporta.
+- Si el presupuesto no alcanza, se indica el costo mínimo y se ofrecen cambios comprobados que sí producen un equipo.
+- Se descartan benchmarks imposibles del catálogo y tarjetas de video sin controladores vigentes.
+- Copia del catálogo en memoria por cinco minutos, límite de solicitudes por visitante y tamaño máximo de solicitud.
+- La fuente del catálogo queda aislada en `src/lib/catalog-source.ts` para reemplazar SoloTodo por las APIs de las empresas. Se eliminan los armados fijos y los snapshots firmados que ya no se usaban.
+
 - Las alternativas de la comparación muestran la tienda correspondiente al precio y su enlace directo; los productos sin oferta verificada se identifican sin inventar una tienda.
 
 - Reparación local de JSON mal formado de la IA, seguida de validación estricta de la opción; mensajes de error comprensibles y reintentos acotados.

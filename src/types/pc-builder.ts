@@ -82,3 +82,10 @@ export interface BuilderFilters {
   consolidateStores?: boolean;
   companyIds?: string[];
 }
+
+// A change of preferences that is known to produce a valid build.
+export interface BudgetSuggestion {
+  label: string;
+  totalCLP: number;
+  patch: Partial<BuilderFilters>;
+}

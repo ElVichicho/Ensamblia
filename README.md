@@ -8,6 +8,7 @@
 ![React 19](https://img.shields.io/badge/React-19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
 ![TypeScript 5](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
 ![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
+![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-Radix-111111?style=for-the-badge&logo=shadcnui&logoColor=white)
 ![OpenRouter API](https://img.shields.io/badge/OpenRouter-API-A72D34?style=for-the-badge&logo=openrouter&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Vercel-Deployed-000000?style=for-the-badge&logo=vercel&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)
@@ -22,11 +23,12 @@ Ensamblia es una **plataforma de cotización entre empresas** en un mismo domini
 
 **Demo pública sin IA.** Las cotizaciones se calculan mediante reglas del catálogo, presupuesto y compatibilidad. Puedes explorar las alternativas y cambiar piezas con cero solicitudes a OpenRouter.
 
-![Comparación de procesadores con precios, alternativas y diferencias de benchmarks en Ensamblia](public/ensamblia-preview.jpg)
+![Cotizador de Ensamblia con el reparto del presupuesto y las piezas elegidas](public/ensamblia-preview.jpg)
 
 ## Funciones
 
 - **Cotización por uso y presupuesto.** Perfiles de oficina, hogar y estudio, diseño y edición, videojuegos, y desarrollo y datos. Incluye preferencias de marcas, memoria, almacenamiento, refrigeración, gabinete y WiFi.
+- **Presupuesto repartido por uso.** Rendimiento, RAM y almacenamiento se equilibran según la tarea. Si el monto no alcanza, muestra el costo mínimo y cambios comprobados que sí funcionan.
 - **Hasta tres opciones por categoría.** La pieza seleccionada y hasta dos alternativas que respetan el presupuesto y las comprobaciones disponibles del resto del equipo.
 - **Comparaciones con datos del catálogo.** Diferencias de puntuación PassMark para CPU y 3DMark Time Spy para GPU cuando ambos productos tienen datos. En otras categorías se comparan características como capacidad, velocidad de lectura, potencia o conectividad.
 - **Ofertas y tiendas.** Precio y enlace por pieza, con la opción de priorizar el menor precio o una compra en menos tiendas dentro del presupuesto.
@@ -64,7 +66,7 @@ Las comprobaciones abarcan socket, tipo y cantidad de RAM, dimensiones conocidas
 
 | Área | Tecnologías |
 | --- | --- |
-| Interfaz | Next.js 16, React 19, TypeScript, Tailwind CSS 4 y Lucide |
+| Interfaz | Next.js 16, React 19, TypeScript, Tailwind CSS 4, shadcn/ui (Radix) y Lucide |
 | Servidor | Route Handlers de Next.js y reglas de selección y compatibilidad |
 | IA | Integración con OpenRouter y NVIDIA Nemotron 3.5 Lightning. La demo pública utiliza reglas |
 | Datos | Supabase Postgres, RLS, versiones transaccionales, Cron y API pública de SoloTodo |
@@ -106,6 +108,7 @@ node scripts/check-quote-selection.mjs
 node scripts/check-component-alternatives.mjs
 node scripts/check-demo-mode.mjs
 node scripts/check-catalog-storage.mjs
+node scripts/check-budget.mjs
 npm run build
 ```
 
@@ -126,12 +129,15 @@ src/
 ├── app/
 │   ├── api/catalog/sync/route.ts # Sincronización protegida, solo Production
 │   ├── api/quote/route.ts        # Cotización y cambios de componentes
-│   ├── cotizador/page.tsx       # Cotizador separado del inicio
-│   ├── builder.tsx              # Interfaz interactiva
+│   ├── cotizador/               # Cotizador y panel de alternativas
 │   └── page.tsx                 # Inicio Pulso y empresas del catálogo
+├── components/ui/               # Componentes shadcn/ui
 ├── data/solotodo-catalog.json    # Catálogo de referencia
 ├── lib/
 │   ├── catalog-profiles.ts      # Clasificación y filtrado por uso
+│   ├── catalog-source.ts        # Fuente activa del catálogo
+│   ├── budget-suggestions.ts    # Costo mínimo y cambios posibles
+│   ├── rate-limit.ts            # Límite por visitante
 │   ├── catalog-snapshot.ts      # Descarga de productos y ofertas
 │   ├── daily-catalog.ts         # Lectura y coordinación de sincronización
 │   ├── supabase-catalog.ts      # Acceso REST de servidor a Postgres
