@@ -1,11 +1,8 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
-import { gzipSync, gunzipSync } from "node:zlib";
 import type { Product } from "./quote-selection";
 import { fetchStoreOffers, type Offer } from "./store-offers";
 import { productUseCases } from "./catalog-profiles";
 
 const categories = [[3,"cpu"],[5,"motherboard"],[7,"ram"],[2,"gpu"],[39,"storage"],[9,"psu"],[10,"case"],[12,"cooler"]] as const;
-export const maxSnapshotLength = 2_000_000;
 export const productsPerCategory = 200;
 
 export type Snapshot = { updatedAt: string; products: Product[]; offers: Record<string, Offer[]> };
@@ -59,21 +56,4 @@ export async function refreshSnapshot(): Promise<Snapshot> {
     throw new Error("La actualización no devolvió ofertas para todas las categorías.");
   }
   return {updatedAt:new Date().toISOString(),products:priced,offers};
-}
-
-function sign(payload:string, key:string) {
-  return createHmac("sha256",key).update("solotodo-catalog-v1:").update(payload).digest();
-}
-export function encodeSnapshot(snapshot:Snapshot,key:string) {
-  const payload = gzipSync(JSON.stringify(snapshot)).toString("base64url");
-  const token = `${payload}.${sign(payload,key).toString("base64url")}`;
-  if (token.length > maxSnapshotLength) throw new Error("El catálogo supera el tamaño permitido.");
-  return token;
-}
-export function decodeSnapshot(token:string,key:string): Snapshot {
-  const [payload,encodedSignature,extra] = token.split(".");
-  if (!payload || !encodedSignature || extra!==undefined || token.length>maxSnapshotLength) throw new Error("Catálogo inválido.");
-  const signature = Buffer.from(encodedSignature,"base64url");
-  if (signature.length!==32 || !timingSafeEqual(signature,sign(payload,key))) throw new Error("Firma de catálogo inválida.");
-  return JSON.parse(gunzipSync(Buffer.from(payload,"base64url"),{maxOutputLength:8_000_000}).toString("utf8")) as Snapshot;
 }

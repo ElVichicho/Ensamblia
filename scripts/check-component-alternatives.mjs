@@ -4,7 +4,6 @@ import { loadTypescript } from "./load-typescript.mjs";
 const { selectCandidates, prepareConfigurations, products, matches } = loadTypescript("src/lib/quote-selection.ts");
 const { withAlternatives, rebuildSelection } = loadTypescript("src/lib/component-alternatives.ts");
 const { relevantProducts, createProfileIndex } = loadTypescript("src/lib/catalog-profiles.ts");
-const { encodeSnapshot, decodeSnapshot } = loadTypescript("src/lib/catalog-snapshot.ts");
 const { attachStoreOffers } = loadTypescript("src/lib/store-offers.ts");
 
 const filters = {
@@ -89,11 +88,6 @@ for (const options of Object.values(offeredOptions.alternatives)) {
     assert(option.component.storeUrl);
   }
 }
-const snapshot = { updatedAt: new Date().toISOString(), products: catalog, offers };
-const signed = encodeSnapshot(snapshot, "test-secret");
-assert.equal(decodeSnapshot(signed, "test-secret").products.length, catalog.length);
-assert.throws(() => decodeSnapshot(signed, "wrong-secret"), /Firma/);
-
 for (const useCase of ["office", "home_study", "gaming", "creative", "dev_data"]) {
   const request = { ...filters, budgetCLP: 1800000, useCase };
   const candidates = selectCandidates(request, products);
@@ -108,7 +102,7 @@ for (const useCase of ["office", "home_study", "gaming", "creative", "dev_data"]
   console.log(useCase, "catalog", products.length, "relevant", relevantProducts(products, request).length, "candidates", candidates.length,
     "alternatives", Object.fromEntries(Object.entries(result.alternatives).map(([category, options]) => [category, options.length])));
 }
-console.log("Passed alternatives, benchmark baseline, missing scores, single-piece compatibility, budget, quantities, store plans, profile filtering and signed legacy snapshots.");
+console.log("Passed alternatives, benchmark baseline, missing scores, single-piece compatibility, budget, quantities, store plans and profile filtering.");
 
 
 const { requestBuildFromOpenRouter } = loadTypescript("src/lib/openrouter.ts");

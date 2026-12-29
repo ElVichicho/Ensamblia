@@ -1,2 +1,2 @@
-import RouteLoading from "../route-loading";
+import RouteLoading from "@/components/route-loading";
 export default function Loading(){return <RouteLoading view="builder"/>;}

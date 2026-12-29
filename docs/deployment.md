@@ -39,6 +39,16 @@ El adaptador de SoloTodo normaliza los productos y sus ofertas. Se conservan tre
 
 Al cotizar se consulta únicamente `get_catalog_snapshot`. La selección de empresas filtra ofertas, descarta productos sin oferta en esas empresas y recalcula su precio mínimo antes de preparar candidatos. Los cambios de piezas repiten la misma validación y rechazan con 409 una versión de catálogo antigua. Los precios y el presupuesto se calculan en el servidor. La agrupación minimiza tiendas para las piezas elegidas dentro del presupuesto; no asegura el mínimo global entre todos los armados posibles ni estima despacho.
 
+## Caché y límites
+
+Cada instancia del servidor conserva el catálogo publicado durante cinco minutos y comparte una sola lectura entre visitas simultáneas. Si Supabase falla, sigue usando esa copia. Después de publicar, una instancia puede mostrar la versión anterior hasta cinco minutos.
+
+`/api/quote` acepta 40 solicitudes por minuto por visitante, 6 generaciones con IA y cuerpos de hasta 20 KB. El conteo vive en la memoria de cada instancia: frena abusos simples, pero no es un límite global. Para eso, agrega una regla de rate limiting en Vercel Firewall sobre `/api/quote`.
+
+## Reemplazar SoloTodo
+
+`src/lib/catalog-source.ts` define de dónde salen productos y ofertas. Una fuente nueva debe devolver un `Snapshot` con identificadores estables, especificaciones con las mismas claves y ofertas por empresa. El cotizador, el catálogo, la publicación y la IA no cambian. También hay que actualizar los textos que nombran a SoloTodo y el prefijo `solotodo-` de los identificadores de tienda.
+
 ## Verificación y recuperación
 
 - `npm run lint`, `npm test`, `npm run build`: sin secretos ni llamadas reales a OpenRouter en CI.
