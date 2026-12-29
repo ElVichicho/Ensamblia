@@ -1,6 +1,7 @@
 import { BuildQuote, BuilderFilters } from "@/types/pc-builder";
 import { type Product, products, QuoteError, selectCandidates, specifications, prepareConfigurations } from "./quote-selection";
 import { relevantProducts, useCaseLabels } from "./catalog-profiles";
+import { noConfigurationError } from "./budget-suggestions";
 import { parseAiSelection } from "./ai-selection";
 
 export const DEFAULT_OPENROUTER_MODEL = "nvidia/nemotron-3.5-lightning:free";
@@ -18,9 +19,9 @@ export async function requestBuildFromOpenRouter(
   if (!token?.trim()) throw new QuoteError("El servicio de cotización requiere configuración del servidor.",503);
   const candidates=selectCandidates(filters,catalog);
   const configurations=prepareConfigurations(filters,candidates);
-  if (!configurations.length) throw new QuoteError("El catálogo no permite armar un equipo con este presupuesto y requisitos. Prueba ampliar el presupuesto o ajustar las preferencias.");
+  if (!configurations.length) throw noConfigurationError(filters,catalog??products);
   const options=configurations.map(config=>({
-    option:config.option, totalCLP:config.quote.actualCostCLP, comparativeScore:Math.round(config.benchmarkScore*100),
+    option:config.option, totalCLP:config.quote.actualCostCLP, comparativeScore:Math.round(config.score*100),
     components:config.quote.components.map(item=>{
       const p=candidates.find(p=>String(p.id)===item.id)!;
       return {category:item.category,name:item.name,quantity:item.quantity,subtotalCLP:item.priceCLP,...specifications(p)};
@@ -30,7 +31,7 @@ export async function requestBuildFromOpenRouter(
 Estas configuraciones ya cumplen presupuesto y comprobaciones del catálogo:
 ${JSON.stringify(options)}
 Compara benchmarks, capacidad, costo y el uso solicitado. Aprovecha el presupuesto para rendimiento útil; no selecciones siempre la opción más barata.
-comparativeScore es una puntuación relativa de benchmarks para este conjunto, no una medición de FPS.
+comparativeScore resume rendimiento útil, memoria, almacenamiento y costo para este uso; no es una medición de FPS.
 Explica solo los datos proporcionados. No prometas FPS, resolución, ausencia de cuellos de botella ni mejoras porcentuales en juegos. Las diferencias de benchmarks se calculan aparte en el servidor.
 Respeta el tipo de memoria de la placa: un cambio entre DDR4 y DDR5 requiere cambiar la placa y la RAM. No afirmes soporte de actualizaciones sin datos del fabricante.
 Responde SOLO JSON:

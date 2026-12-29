@@ -4,7 +4,7 @@ const base=process.argv[2]||'http://localhost:3000';
 const res=await fetch(base+'/api/catalog');assert.equal(res.status,200);
 const catalog=await res.json();assert.equal(catalog.status,'current');assert(catalog.companies.length>0);assert(catalog.count<=400);
 const filters={budgetCLP:800000,useCase:'office',cpuPreference:'any',gpuPreference:'any',storageCapacity:'1tb',storageType:'nvme',ramCapacity:'16gb',wifiRequired:false,coolingPreference:'air',caseSize:'standard'};
-const page=await(await fetch(base+'/cotizador')).text();assert(page.includes('Demo interactiva sin IA'),'Use this check only on a demo deployment.');
+const page=await(await fetch(base+'/cotizador')).text();assert(page.includes('Demo sin IA'),'Use this check only on a demo deployment.');
 async function quote(filters,extra={}){const r=await fetch(base+'/api/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({filters,...extra})});const data=await r.json();assert.equal(r.status,200,JSON.stringify(data));assert.equal(data.mode,'demo');assert(data.quote.actualCostCLP<=filters.budgetCLP);assert.equal(data.catalog.updatedAt,catalog.updatedAt);return data;}
 for(const company of catalog.companies){
  for(const [useCase,budgetCLP] of [['office',800000],['gaming',1200000],['gaming',2200000]]){

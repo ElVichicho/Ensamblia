@@ -1,6 +1,7 @@
 import type { Snapshot } from "./catalog-snapshot";
 import type { Offer } from "./store-offers";
 import { QuoteError } from "./quote-selection";
+import { cheapestBuild } from "./budget-suggestions";
 import { createDemoQuote } from "./demo-quote";
 import type { BuilderFilters } from "@/types/pc-builder";
 export type Company = { id: string; name: string; products: number; categories: string[] };
@@ -40,9 +41,12 @@ export function limitCatalog(snapshot: Snapshot): Snapshot {
   // Preserve working combinations per company before sampling price bands.
   // Pure price sampling can discard the one motherboard/RAM/case combination
   // that makes a store's catalog usable despite broad category coverage.
-  for(const company of companies) for(const [useCase,budgetCLP] of [["office",800000],["gaming",1200000],["gaming",2200000]] as const){
+  for(const company of companies) for(const [useCase,budgetCLP] of [["office",500000],["office",800000],["gaming",800000],["gaming",1200000],["gaming",2200000],["creative",1800000]] as const){
     try{const quote=createDemoQuote({...defaults,useCase,budgetCLP},scopeCatalog(scoped,[company.id]).products);quote.components.forEach(p=>anchors.add(p.id));}catch{}
   }
+  // Keep the cheapest gaming and office builds too, so low budgets stay possible.
+  for(const company of companies) for(const useCase of ["office","gaming"] as const)
+    cheapestBuild({...defaults,useCase},scopeCatalog(scoped,[company.id]).products)?.components.forEach(p=>anchors.add(p.id));
   const products: Snapshot["products"] = [];
   for (const category of [...new Set(scoped.products.map(p=>p.category))]) {
     const list = scoped.products.filter(p=>p.category===category).sort((a,b)=>a.priceCLP-b.priceCLP||a.id-b.id);
